@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="マネの漢字工坊 Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#320810" />
+      <stop offset="52%" stop-color="#9b1c31" />
+      <stop offset="100%" stop-color="#d95b6a" />
+    </linearGradient>
+    <linearGradient id="cardFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f4e6e8" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="132" y="96" width="248" height="320" rx="34" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.28)" stroke-width="6" transform="rotate(-7 256 256)" />
+  <rect x="136" y="92" width="240" height="328" rx="32" fill="url(#cardFront)" />
+  <rect x="176" y="138" width="160" height="20" rx="10" fill="#9b1c31" opacity="0.18" />
+  <circle cx="256" cy="222" r="48" fill="#9b1c31" opacity="0.14" />
+  <text x="256" y="242" text-anchor="middle" font-family="'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="64" font-weight="700" fill="#2b1419">漢</text>
+  <rect x="176" y="294" width="160" height="14" rx="7" fill="#664249" opacity="0.55" />
+  <rect x="196" y="320" width="120" height="14" rx="7" fill="#7a1e48" opacity="0.65" />
+  <rect x="176" y="354" width="160" height="32" rx="12" fill="#9b1c31" />
+</svg>
