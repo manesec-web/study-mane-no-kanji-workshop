@@ -1,7 +1,7 @@
 # マネの漢字工坊
 
 <p align="center">
-  <img src="docs/logo/logo.svg" alt="マネの漢字工坊 logo" width="160" />
+  <img src="docs/logo/logo.jpg" alt="マネの漢字工坊 logo" width="160" />
 </p>
 
 一個整理 JLPT N5 – N1 日語漢字筆記與讀音測驗的小網站。打開網頁就能用：

@@ -4,7 +4,7 @@ import { bootstrap } from '../ui/bootstrap.js'
 import { APP_CONFIG } from '../config/app.js'
 import BuildFooter from '../components/BuildFooter.vue'
 import AboutSheet from '../components/AboutSheet.vue'
-import logoUrl from '../../docs/logo/logo.svg'
+import logoUrl from '../../docs/logo/logo.jpg'
 
 const store = inject('store')
 const sheetOpen = ref(false)
