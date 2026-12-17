@@ -1,8 +1,9 @@
 <script setup>
 import { computed, inject, watch } from 'vue'
-import { ChevronRight, Search, X } from 'lucide-vue-next'
+import { ChevronRight, Grid3x3, List, Search, X } from 'lucide-vue-next'
 import { extractCategories, filterKanjiGroups, paginateKanjiGroups } from '../study/kanji.js'
 import TopBar from '../components/TopBar.vue'
+import KanjiGridTable from '../components/KanjiGridTable.vue'
 
 const store = inject('store')
 const session = store.session
@@ -20,6 +21,7 @@ const groups = computed(() =>
 )
 
 const paged = computed(() => paginateKanjiGroups(groups.value, session.learn.limit))
+const isGridView = computed(() => session.learn.viewMode === 'grid')
 
 function back() {
   store.send('nav.go', { screen: 'home' })
@@ -31,6 +33,10 @@ function openKanji(id) {
 
 function toggleSearch() {
   store.send('learn.update', { searchOpen: !session.learn.searchOpen })
+}
+
+function toggleViewMode() {
+  store.send('learn.update', { viewMode: isGridView.value ? 'list' : 'grid' })
 }
 
 function updateQuery(event) {
@@ -50,24 +56,38 @@ function loadMore() {
 }
 
 watch(
-  () => [session.learn.query, session.learn.category],
+  () => [session.learn.query, session.learn.category, session.learn.viewMode],
   () => window.scrollTo({ top: 0, behavior: 'auto' }),
 )
 </script>
 
 <template>
   <section class="learn">
-    <TopBar title="漢字學習" @back="back">
+    <TopBar title="漢字學習" align="left" @back="back">
       <template #right>
-        <button
-          class="icon-button"
-          type="button"
-          aria-label="搜尋"
-          :aria-pressed="session.learn.searchOpen"
-          @click="toggleSearch"
-        >
-          <Search :size="22" aria-hidden="true" />
-        </button>
+        <div class="learn-top-actions">
+          <button
+            class="icon-button learn-top-btn"
+            :class="{ 'learn-top-btn--active': session.learn.searchOpen }"
+            type="button"
+            aria-label="搜尋"
+            title="搜尋"
+            :aria-pressed="session.learn.searchOpen"
+            @click="toggleSearch"
+          >
+            <Search :size="20" aria-hidden="true" />
+          </button>
+          <button
+            class="icon-button learn-top-btn"
+            type="button"
+            :aria-label="isGridView ? '切換為清單視圖' : '切換為漢字總表視圖'"
+            :title="isGridView ? '切換為清單視圖' : '切換為漢字總表視圖'"
+            @click="toggleViewMode"
+          >
+            <List v-if="isGridView" :size="20" aria-hidden="true" />
+            <Grid3x3 v-else :size="20" aria-hidden="true" />
+          </button>
+        </div>
       </template>
     </TopBar>
 
@@ -112,86 +132,95 @@ watch(
       </button>
     </div>
 
-    <p v-if="paged.groups.length === 0" class="learn-empty">沒有符合的漢字</p>
+    <p v-if="groups.length === 0" class="learn-empty">沒有符合的漢字</p>
 
-    <div v-for="group in paged.groups" :key="group.category" class="learn-group">
-      <h2 class="learn-category">{{ group.category }} · {{ group.total }}</h2>
-      <button
-        v-for="item in group.items"
-        :key="item.id"
-        class="learn-row"
-        :class="{
-          'learn-row--current': item.id === session.currentKanjiId,
-          'learn-row--compare': item.kind === 'compare',
-        }"
-        type="button"
-        @click="openKanji(item.id)"
-      >
-        <template v-if="item.kind === 'compare'">
-          <span class="learn-compare-body">
-            <span class="learn-compare-head">
-              <span class="learn-compare-title">
+    <KanjiGridTable
+      v-else-if="isGridView"
+      :groups="groups"
+      :current-kanji-id="session.currentKanjiId"
+      @select="openKanji"
+    />
+
+    <template v-else>
+      <div v-for="group in paged.groups" :key="group.category" class="learn-group">
+        <h2 class="learn-category">{{ group.category }} · {{ group.total }}</h2>
+        <button
+          v-for="item in group.items"
+          :key="item.id"
+          class="learn-row"
+          :class="{
+            'learn-row--current': item.id === session.currentKanjiId,
+            'learn-row--compare': item.kind === 'compare',
+          }"
+          type="button"
+          @click="openKanji(item.id)"
+        >
+          <template v-if="item.kind === 'compare'">
+            <span class="learn-compare-body">
+              <span class="learn-compare-head">
+                <span class="learn-compare-title">
+                  <span
+                    v-for="(part, pIdx) in item.titleParts"
+                    :key="pIdx"
+                    :class="{ 'learn-hit': part.highlight }"
+                  >{{ part.text }}</span>
+                </span>
                 <span
-                  v-for="(part, pIdx) in item.titleParts"
-                  :key="pIdx"
+                  v-if="item.level"
+                  class="level-pill"
+                  :class="`level-pill--${item.levelTone}`"
+                >{{ item.level }}</span>
+              </span>
+              <span class="learn-summary learn-summary--compare">
+                <span
+                  v-for="(part, sIdx) in item.summaryParts"
+                  :key="sIdx"
                   :class="{ 'learn-hit': part.highlight }"
                 >{{ part.text }}</span>
               </span>
-              <span
-                v-if="item.level"
-                class="level-pill"
-                :class="`level-pill--${item.levelTone}`"
-              >{{ item.level }}</span>
             </span>
-            <span class="learn-summary learn-summary--compare">
-              <span
-                v-for="(part, sIdx) in item.summaryParts"
-                :key="sIdx"
-                :class="{ 'learn-hit': part.highlight }"
-              >{{ part.text }}</span>
-            </span>
-          </span>
-          <ChevronRight class="learn-chevron" :size="18" aria-hidden="true" />
-        </template>
+            <ChevronRight class="learn-chevron" :size="18" aria-hidden="true" />
+          </template>
 
-        <template v-else>
-          <span class="learn-badge">
-            <span
-              v-for="(part, pIdx) in item.titleParts"
-              :key="pIdx"
-              :class="{ 'learn-hit': part.highlight }"
-            >{{ part.text }}</span>
-          </span>
-          <span class="learn-meta">
-            <span class="learn-meta-top">
-              <span v-if="item.readingPreview" class="learn-readings">{{ item.readingPreview }}</span>
+          <template v-else>
+            <span class="learn-badge">
               <span
-                v-if="item.level"
-                class="level-pill"
-                :class="`level-pill--${item.levelTone}`"
-              >{{ item.level }}</span>
-            </span>
-            <span class="learn-summary">
-              <span
-                v-for="(part, sIdx) in item.summaryParts"
-                :key="sIdx"
+                v-for="(part, pIdx) in item.titleParts"
+                :key="pIdx"
                 :class="{ 'learn-hit': part.highlight }"
               >{{ part.text }}</span>
             </span>
-          </span>
-          <ChevronRight class="learn-chevron" :size="18" aria-hidden="true" />
-        </template>
+            <span class="learn-meta">
+              <span class="learn-meta-top">
+                <span v-if="item.readingPreview" class="learn-readings">{{ item.readingPreview }}</span>
+                <span
+                  v-if="item.level"
+                  class="level-pill"
+                  :class="`level-pill--${item.levelTone}`"
+                >{{ item.level }}</span>
+              </span>
+              <span class="learn-summary">
+                <span
+                  v-for="(part, sIdx) in item.summaryParts"
+                  :key="sIdx"
+                  :class="{ 'learn-hit': part.highlight }"
+                >{{ part.text }}</span>
+              </span>
+            </span>
+            <ChevronRight class="learn-chevron" :size="18" aria-hidden="true" />
+          </template>
+        </button>
+      </div>
+
+      <button
+        v-if="paged.hasMore"
+        class="button ghost learn-more"
+        type="button"
+        @click="loadMore"
+      >
+        顯示更多（已顯示 {{ paged.shownCount }} / {{ paged.totalCount }}）
       </button>
-    </div>
-
-    <button
-      v-if="paged.hasMore"
-      class="button ghost learn-more"
-      type="button"
-      @click="loadMore"
-    >
-      顯示更多（已顯示 {{ paged.shownCount }} / {{ paged.totalCount }}）
-    </button>
+    </template>
   </section>
 </template>
 
@@ -201,6 +230,23 @@ watch(
   flex-direction: column;
   min-height: calc(100dvh - 64px);
   padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.learn-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.learn-top-btn {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+.learn-top-btn--active {
+  background: var(--accent-tint);
+  color: var(--accent);
 }
 
 .learn-search {
@@ -262,7 +308,8 @@ watch(
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 2px 0 10px;
+  margin-top: 4px;
+  padding: 10px 0;
 }
 
 .learn-tab {

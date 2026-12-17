@@ -214,6 +214,17 @@ export function normalizeReading(text) {
     .replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
 }
 
+export const LEARN_VIEW_MODES = ['list', 'grid']
+
+export function formatKanjiCellTitle(entry) {
+  if (!entry) return ''
+  const kanji = String(entry.kanji ?? '').trim()
+  if (!kanji) return ''
+  const reading = String(entry.readingPreview || formatReadings(entry) || '').trim()
+  const summary = String(entry.summary ?? '').trim()
+  return `${kanji}${reading ? `（${reading}）` : ''}${summary ? ` — ${summary}` : ''}`
+}
+
 export function formatReadings(entry) {
   if (!entry) return ''
   const on = String(entry.onyomi ?? '').trim()

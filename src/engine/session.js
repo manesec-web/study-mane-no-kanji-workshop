@@ -26,6 +26,7 @@ export function createSession() {
       query: '',
       searchOpen: false,
       limit: 60,
+      viewMode: 'list',
     },
     practice: {
       phase: 'setup',

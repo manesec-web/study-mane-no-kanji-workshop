@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  LEARN_VIEW_MODES,
   buildBasicInfoItems,
   buildKanjiRelations,
   buildKanjiTags,
   extractCategories,
   filterKanjiGroups,
   findKanji,
+  formatKanjiCellTitle,
   formatReadings,
   levelTone,
   neighborKanji,
@@ -308,5 +310,22 @@ describe('kanji helpers', () => {
     expect(filterKanjiGroups(list, '時間')[0].items.map((i) => i.id)).toEqual(['a'])
     expect(filterKanjiGroups(list, '左右結構')[0].items.map((i) => i.id)).toEqual(['b'])
     expect(filterKanjiGroups(list, '小學2年級')[0].items.map((i) => i.id)).toEqual(['b'])
+  })
+
+  it('defines learn view modes and formats grid cell titles', () => {
+    expect(LEARN_VIEW_MODES).toEqual(['list', 'grid'])
+    expect(
+      formatKanjiCellTitle({
+        kanji: '日',
+        onyomi: 'ニチ・ジツ',
+        kunyomi: 'ひ・か',
+        summary: '太陽與白晝的象形字',
+      }),
+    ).toBe('日（ニチ・ジツ / ひ・か） — 太陽與白晝的象形字')
+    expect(formatKanjiCellTitle({ kanji: '山', readingPreview: 'サン / やま' })).toBe(
+      '山（サン / やま）',
+    )
+    expect(formatKanjiCellTitle({ kanji: '木' })).toBe('木')
+    expect(formatKanjiCellTitle(null)).toBe('')
   })
 })

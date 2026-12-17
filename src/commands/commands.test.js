@@ -127,11 +127,32 @@ describe('application commands', () => {
 
     const r1 = store.send('learn.update', { category: 'N4', searchOpen: true, query: '会' })
     expect(r1.ok).toBe(true)
-    expect(store.session.learn).toEqual({ category: 'N4', searchOpen: true, query: '会', limit: 60 })
+    expect(store.session.learn).toEqual({
+      category: 'N4',
+      searchOpen: true,
+      query: '会',
+      limit: 60,
+      viewMode: 'list',
+    })
 
     const r2 = store.send('learn.update', { limit: 120 })
     expect(r2.ok).toBe(true)
     expect(store.session.learn.limit).toBe(120)
+
+    const rModeGrid = store.send('learn.update', { viewMode: 'grid' })
+    expect(rModeGrid.ok).toBe(true)
+    expect(store.session.learn.viewMode).toBe('grid')
+    expect(store.session.learn.category).toBe('N4')
+    expect(store.session.learn.limit).toBe(120)
+
+    const rModeInvalid = store.send('learn.update', { viewMode: 'table' })
+    expect(rModeInvalid.ok).toBe(false)
+    expect(rModeInvalid.error.code).toBe('invalid-params')
+    expect(store.session.learn.viewMode).toBe('grid')
+
+    const rModeList = store.send('learn.update', { viewMode: 'list' })
+    expect(rModeList.ok).toBe(true)
+    expect(store.session.learn.viewMode).toBe('list')
 
     const r3 = store.send('learn.update', { category: 'N5' })
     expect(r3.ok).toBe(true)

@@ -1,5 +1,5 @@
 import { CommandError } from '../engine/errors.js'
-import { findKanji, neighborKanji } from '../study/kanji.js'
+import { LEARN_VIEW_MODES, findKanji, neighborKanji } from '../study/kanji.js'
 import { loadKanjiBody, loadKanjiStroke } from '../study/kanji-source.js'
 import { parseMarkdown } from '../study/markdown.js'
 
@@ -94,6 +94,14 @@ export function specs({
             learn.query = nextQuery
             filterChanged = true
           }
+        }
+
+        if ('viewMode' in params) {
+          const nextMode = params.viewMode
+          if (typeof nextMode !== 'string' || !LEARN_VIEW_MODES.includes(nextMode)) {
+            throw new CommandError('invalid-params', `Invalid learn viewMode: ${String(nextMode)}`)
+          }
+          learn.viewMode = nextMode
         }
 
         if (filterChanged) {
