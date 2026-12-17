@@ -1,7 +1,8 @@
 <script setup>
 import { inject, ref } from 'vue'
-import { Grip } from 'lucide-vue-next'
+import { Grip, X } from 'lucide-vue-next'
 import { APP_CONFIG } from '../config/app.js'
+import { isInIframe } from '../ui/iframe.js'
 import SiteHead from '../components/SiteHead.vue'
 import ThemeToggle from '../components/ThemeToggle.vue'
 import BuildFooter from '../components/BuildFooter.vue'
@@ -9,6 +10,7 @@ import AboutSheet from '../components/AboutSheet.vue'
 
 const store = inject('store')
 const sheetOpen = ref(false)
+const inIframe = isInIframe()
 
 function openScreen(screen) {
   store.send('nav.go', { screen })
@@ -23,7 +25,8 @@ function openScreen(screen) {
       :aria-label="APP_CONFIG.portalLabel"
       :title="APP_CONFIG.portalLabel"
     >
-      <Grip :size="22" aria-hidden="true" />
+      <X v-if="inIframe" :size="22" aria-hidden="true" />
+      <Grip v-else :size="22" aria-hidden="true" />
     </a>
 
     <div class="home-head">
