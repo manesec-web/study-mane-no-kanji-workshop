@@ -1,6 +1,6 @@
 // Google Analytics adapter: GTM container + gtag.js screen views.
 import {
-  isLocalHost,
+  isLocalAnalyticsHost,
   normalizeContainerId,
   normalizeMeasurementId,
   pageViewPayload,
@@ -13,6 +13,18 @@ export function createGtm({ window: win = globalThis.window, document: doc = glo
   const loaded = new Set()
   const tags = new Set()
   let landed = false
+
+  function isDisabledHost() {
+    const loc = win?.location
+    if (!loc) return false
+    if (typeof loc.protocol === 'string' && loc.protocol.toLowerCase() === 'file:') {
+      return true
+    }
+    if (typeof loc.hostname === 'string' && loc.hostname !== '') {
+      return isLocalAnalyticsHost(loc.hostname)
+    }
+    return isLocalAnalyticsHost(loc.href)
+  }
 
   function dataLayer() {
     if (!win) return null
@@ -27,12 +39,8 @@ export function createGtm({ window: win = globalThis.window, document: doc = glo
     return true
   }
 
-  function isLocal() {
-    return isLocalHost(win?.location?.hostname || win?.location?.href || '')
-  }
-
   function load(containerId) {
-    if (isLocal()) return false
+    if (isDisabledHost()) return false
     const id = normalizeContainerId(containerId)
     if (!id || !doc || !doc.head) return false
     if (loaded.has(id)) return false
@@ -47,7 +55,7 @@ export function createGtm({ window: win = globalThis.window, document: doc = glo
   }
 
   function loadTag(measurementId) {
-    if (isLocal()) return false
+    if (isDisabledHost()) return false
     const id = normalizeMeasurementId(measurementId)
     if (!id) return false
     const layer = dataLayer()
@@ -70,12 +78,13 @@ export function createGtm({ window: win = globalThis.window, document: doc = glo
   }
 
   function screen(screenName) {
+    if (isDisabledHost()) return false
     const href = win?.location?.href ?? ''
     const payload = pageViewPayload(screenName, href)
     push(payload)
     if (tags.size === 0) return false
     if (screenName === 'loading') return false
-    if (screenName === 'home' && !landed && loaded.size > 0) {
+    if (screenName === 'home' && !landed) {
       landed = true
       return false
     }

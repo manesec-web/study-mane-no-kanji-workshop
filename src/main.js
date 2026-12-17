@@ -64,6 +64,7 @@ gtm.loadTag(GA4_ID)
 watch(
   () => store.session.screen,
   (screen) => gtm.screen(screen),
+  { immediate: true },
 )
 
 const app = createApp(App).provide('store', store)
